@@ -1,14 +1,23 @@
-name: My First Workflow
+name: Build
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
 
+env:                          # 1. workflow level: every job and step sees these
+  NODE_ENV: test
+  PORT: 3000
+
 jobs:
-  say-hello:
+  build:
     runs-on: ubuntu-latest
+    env:                      # 2. job level: only steps in this job see these
+      DB_HOST: localhost
+      DB_PORT: 5432
     steps:
-      - name: Print a message
-        run: echo "Hello from GitHub Actions"
+      - name: Run tests
+        run: npm test
+        env:                  # 3. step level: only this step sees these
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          API_URL: ${{ vars.API_URL }}
