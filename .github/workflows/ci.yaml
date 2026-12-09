@@ -1,29 +1,29 @@
-name: Deploy
-on:
-  push:
-    branches: [main]
+  name: Deploy
+  on:
+    push:
+      branches: [main]
 
-permissions:
-  id-token: write
-  contents: read
+  permissions:
+    id-token: write
+    contents: read
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::654506290094:role/github-role
-          aws-region: us-east-1
+  jobs:
+    deploy:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: aws-actions/configure-aws-credentials@v4
+          with:
+            role-to-assume: arn:aws:iam::654506290094:role/github-role
+            aws-region: us-east-1
 
-      - name: Deploy via SSM
-        run: |
-          CMD_ID=$(aws ssm send-command \
-            --instance-ids i-0a1c3b7e538b39d93 \
-            --document-name "AWS-RunShellScript" \
-            --parameters 'commands=["sudo -u ubuntu bash -c \"cd /home/ubuntu/your-app && git pull origin main && npm ci && npm run build && pm2 restart your-app\""]' \
-            --query "Command.CommandId" --output text)
+        - name: Deploy via SSM
+          run: |
+            CMD_ID=$(aws ssm send-command \
+              --instance-ids i-0a1c3b7e538b39d93 \
+              --document-name "AWS-RunShellScript" \
+              --parameters 'commands=["sudo -u ubuntu bash -c \"cd /home/ubuntu/your-app && git pull origin main && npm ci && npm run build && pm2 restart your-app\""]' \
+              --query "Command.CommandId" --output text)
 
-          aws ssm wait command-executed \
-            --command-id $CMD_ID \
-            --instance-id i-0a1c3b7e538b39d93
+            aws ssm wait command-executed \
+              --command-id $CMD_ID \
+              --instance-id i-0a1c3b7e538b39d93
