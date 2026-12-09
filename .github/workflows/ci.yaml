@@ -27,3 +27,7 @@
             aws ssm wait command-executed \
               --command-id $CMD_ID \
               --instance-id i-0a1c3b7e538b39d93
+
+
+
+              
