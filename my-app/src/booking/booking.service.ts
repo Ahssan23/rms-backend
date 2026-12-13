@@ -45,7 +45,7 @@ export class BookingService {
         }
 
     }
-// j
+// 
     async getBooking(req:Request){
         const userId = await this.jwt.decode(req.cookies?.access_token).id;
 
